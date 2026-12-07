@@ -43,6 +43,26 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
+  # 4. PostgreSQL (database for the new Django API)
+  postgres:
+    image: postgres:17
+    container_name: science_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-grade8_science}
+      POSTGRES_USER: ${POSTGRES_USER:-tutor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432" # reachable from this computer only
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   mysql_data:
   qdrant_data:
+  postgres_data:

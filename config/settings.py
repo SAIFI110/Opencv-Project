@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     # Our apps
+    'accounts',
     'tutor',
 ]
 
@@ -82,8 +83,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-# Empty on purpose: PostgreSQL is added in the next task
-DATABASES = {}
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('POSTGRES_DB', 'grade8_science'),
+        'USER': os.environ.get('POSTGRES_USER', 'tutor'),
+        'PASSWORD': os.environ['POSTGRES_PASSWORD'],
+        'HOST': os.environ.get('POSTGRES_HOST', '127.0.0.1'),
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+    }
+}
+
+# Our own user model, so fields can be added later without rebuilding the database
+AUTH_USER_MODEL = 'accounts.User'
 
 
 # Password validation
