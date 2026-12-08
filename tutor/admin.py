@@ -30,8 +30,17 @@ class LessonAdmin(admin.ModelAdmin):
 
 @admin.register(Diagram)
 class DiagramAdmin(admin.ModelAdmin):
-    list_display = ["id", "thumbnail", "image_filename", "lesson", "is_useful_for_questions", "is_suitable_for_labeling"]
-    list_filter = ["is_useful_for_questions", "is_suitable_for_labeling", "lesson__chapter__unit__semester"]
+    list_display = [
+        "id", "thumbnail", "image_filename", "semester", "page_number", "lesson",
+        "is_useful_for_questions", "is_suitable_for_labeling",
+    ]
+    list_filter = [
+        "semester",
+        "lesson__kind",
+        ("lesson", admin.EmptyFieldListFilter),  # "Empty" = back-page diagrams with no lesson
+        "is_useful_for_questions",
+        "is_suitable_for_labeling",
+    ]
     search_fields = ["image_filename", "description"]
     # A dropdown of every lesson is slow; this shows a search box instead
     raw_id_fields = ["lesson"]

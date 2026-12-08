@@ -4,6 +4,7 @@ Curriculum structure, stored in the same order as the textbook:
     Semester → Unit (الوحدة) → Chapter (الفصل) → Lesson (الدرس) → Diagram
 """
 
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
@@ -109,10 +110,18 @@ class Lesson(models.Model):
 
 
 class Diagram(models.Model):
-    """A diagram image extracted from the textbook."""
+    """
+    A diagram image extracted from the textbook.
+    Diagrams from the reference pages after the last lesson have no lesson.
+    """
 
+    semester = models.ForeignKey(Semester, on_delete=models.PROTECT, related_name="diagrams")
     # PROTECT: a lesson that still has diagrams cannot be deleted by accident
-    lesson = models.ForeignKey(Lesson, on_delete=models.PROTECT, related_name="diagrams")
+    lesson = models.ForeignKey(
+        Lesson, on_delete=models.PROTECT, related_name="diagrams", null=True, blank=True
+    )
+    # PDF page the diagram was cropped from (also in the file name)
+    page_number = models.PositiveSmallIntegerField()
     description = models.TextField(blank=True)
     image_filename = models.CharField(max_length=255)
     # Relative web path, e.g. "output_diagrams_sem1/diagram_page_45_diag_01.png"
@@ -128,6 +137,14 @@ class Diagram(models.Model):
 
     class Meta:
         ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(fields=["semester", "image_filename"], name="unique_diagram_file_per_semester"),
+        ]
+
+    def clean(self):
+        """Runs in the admin and in full_clean(): the lesson must be in the same semester."""
+        if self.lesson_id and self.semester_id and self.lesson.chapter.unit.semester_id != self.semester_id:
+            raise ValidationError({"lesson": "This lesson belongs to a different semester."})
 
     def __str__(self):
         return self.image_filename
