@@ -1,5 +1,6 @@
 .env
 .venv/
+venv
 env/
 __pycache__/
 .ruff_cache/
@@ -7,6 +8,7 @@ __pycache__/
 cached_theory_questions/
 *.json
 !manifest.json
+!tutor/data/*.json
 diagram_questions_multimodal_cache_*.json
 *.csv
 *.pdf
